@@ -41,7 +41,8 @@ public class DispensedDrugsRepositoryImpl implements DispensedDrugsRepository {
 
     @Override
     public ArrayList<DispensedDrug> findAll() {
-        return dispensedDrugs;
+        ArrayList<DispensedDrug>copy= new ArrayList<>(dispensedDrugs);
+        return copy;
     }
 
     @Override

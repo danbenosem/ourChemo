@@ -1,6 +1,7 @@
 package ng.ourChemo.data.repositories;
 
 import ng.ourChemo.data.models.DispensedDrug;
+import ng.ourChemo.data.models.DispensedDrugs;
 
 import java.util.ArrayList;
 

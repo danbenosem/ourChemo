@@ -26,7 +26,7 @@ public class DispensedDrugsRepositoryTest {
     }
 
     @Test
-    public void testThatSavedDispensedDrugCanBeFoundById() {
+    public void testThatSavedDispensedDrugsCanBeFoundById() {
         repository.save(dispensedDrug);
 
         DispensedDrug dispensedDrug2 = new DispensedDrug();
@@ -41,9 +41,7 @@ public class DispensedDrugsRepositoryTest {
 
     @Test
     public void testThatItWillThrowAnExceptionIfIncorrectIdIsPassed() {
-        assertThrows(IllegalArgumentException.class,
-                () -> repository.findById(100));
-    }
+        assertThrows(IllegalArgumentException.class, () -> repository.findById(100));}
 
     @Test
     public void testThatDispensedDrugExistsById() {

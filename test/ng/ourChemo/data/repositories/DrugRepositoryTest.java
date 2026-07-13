@@ -41,9 +41,7 @@ public class DrugRepositoryTest {
 
     @Test
     public void testThatItWillThrowAnExceptionIfIncorrectIdIsPassed() {
-        assertThrows(IllegalArgumentException.class,
-                () -> repository.findById(100));
-    }
+        assertThrows(IllegalArgumentException.class, () -> repository.findById(100));}
 
     @Test
     public void testThatDrugExistsById() {

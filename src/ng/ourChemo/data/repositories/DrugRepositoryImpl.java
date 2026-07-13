@@ -1,6 +1,7 @@
 package ng.ourChemo.data.repositories;
 
 import ng.ourChemo.data.models.Drug;
+import ng.ourChemo.data.models.User;
 
 import java.util.ArrayList;
 
@@ -41,9 +42,10 @@ public class DrugRepositoryImpl implements DrugRepository {
 
     @Override
     public ArrayList<Drug> findAll() {
-        return drugs;
-    }
 
+        ArrayList<Drug>copy =new ArrayList<>(drugs);
+        return copy;
+    }
     @Override
     public void deleteById(int id) {
         Drug drug = findById(id);

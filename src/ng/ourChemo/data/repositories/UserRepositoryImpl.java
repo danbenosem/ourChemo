@@ -44,7 +44,9 @@ public class UserRepositoryImpl  implements  UserRepository{
 
     @Override
     public ArrayList<User> findAll() {
-        return users;
+
+        ArrayList<User>copy=new ArrayList<>(users);
+        return copy;
     }
 
     @Override
