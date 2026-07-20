@@ -27,7 +27,7 @@ public class DispensedDrugsRepositoryImpl implements DispensedDrugsRepository {
             if (dispensedDrug.getId() == id)
                 return dispensedDrug;
         }
-        throw new IllegalArgumentException("invalid id");
+        return null;
     }
 
     @Override

@@ -6,8 +6,8 @@ import java.util.ArrayList;
 
 public class UserRepositoryImpl  implements  UserRepository{
 
-    private ArrayList<User>users= new ArrayList<>();
-    private int count= 0;
+    private static ArrayList<User>users= new ArrayList<>();
+    private static int count= 0;
 
 
 
@@ -31,7 +31,7 @@ public class UserRepositoryImpl  implements  UserRepository{
         for (User user : users){
             if (user.getId()==id) return user;
         }
-        throw new IllegalArgumentException("invalid id");
+        return null;
     }
 
     @Override
