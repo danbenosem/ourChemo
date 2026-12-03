@@ -5,6 +5,7 @@ import ng.ourChemo.data.repositories.UserRepository;
 import ng.ourChemo.dto.LoginRequest;
 import ng.ourChemo.dto.LoginResponse;
 import ng.ourChemo.exception.AuthenticationException;
+import ng.ourChemo.exception.DatabaseException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -24,7 +25,13 @@ public class AuthService {
             throw new AuthenticationException("Invalid username or password.");
         }
 
-        User user = userRepository.findByUsername(request.getUsername());
+        User user;
+        try {
+            user = userRepository.findByUsername(request.getUsername());
+        } catch (RuntimeException exception) {
+            throw new DatabaseException("Could not read the user account.");
+        }
+
         if (user == null || !passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new AuthenticationException("Invalid username or password.");
         }

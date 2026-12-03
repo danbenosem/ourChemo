@@ -2,6 +2,7 @@ package ng.ourChemo.services;
 
 import ng.ourChemo.data.models.Drug;
 import ng.ourChemo.data.repositories.DrugRepository;
+import ng.ourChemo.exception.DatabaseException;
 import ng.ourChemo.exception.MedicineNotFoundException;
 import org.springframework.stereotype.Service;
 
@@ -19,10 +20,10 @@ public class DrugService {
 
     public ArrayList<Drug> findDrugs(String search) {
         if (search == null || search.trim().isEmpty()) {
-            return drugRepository.findAll();
+            return findAllDrugs();
         }
 
-        ArrayList<Drug> allDrugs = drugRepository.findAll();
+        ArrayList<Drug> allDrugs = findAllDrugs();
         ArrayList<Drug> matchingDrugs = new ArrayList<Drug>();
         String searchText = search.toLowerCase(Locale.ROOT);
 
@@ -40,10 +41,24 @@ public class DrugService {
     }
 
     public Drug findById(String id) {
-        Drug drug = drugRepository.findById(id);
+        Drug drug;
+        try {
+            drug = drugRepository.findById(id);
+        } catch (RuntimeException exception) {
+            throw new DatabaseException("Could not read the medicine.");
+        }
+
         if (drug == null) {
             throw new MedicineNotFoundException("Medicine was not found.");
         }
         return drug;
+    }
+
+    private ArrayList<Drug> findAllDrugs() {
+        try {
+            return drugRepository.findAll();
+        } catch (RuntimeException exception) {
+            throw new DatabaseException("Could not read the medicines.");
+        }
     }
 }

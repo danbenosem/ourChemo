@@ -10,6 +10,7 @@ import ng.ourChemo.data.repositories.UserRepository;
 import ng.ourChemo.dto.CreateSaleRequest;
 import ng.ourChemo.dto.SaleItemRequest;
 import ng.ourChemo.exception.AuthenticationException;
+import ng.ourChemo.exception.DatabaseException;
 import ng.ourChemo.exception.InsufficientStockException;
 import ng.ourChemo.exception.MedicineNotFoundException;
 import ng.ourChemo.exception.ValidationException;
@@ -37,7 +38,7 @@ public class SalesService {
             throw new ValidationException("A user and at least one medicine are required.");
         }
 
-        User user = userRepository.findById(request.getUserId());
+        User user = findUserById(request.getUserId());
         if (user == null) {
             throw new AuthenticationException("The user who processed the sale was not found.");
         }
@@ -64,7 +65,7 @@ public class SalesService {
                 }
             }
 
-            Drug drug = drugRepository.findById(itemRequest.getDrugId());
+            Drug drug = findDrugById(itemRequest.getDrugId());
             if (drug == null) {
                 throw new MedicineNotFoundException("Medicine was not found: " + itemRequest.getDrugId());
             }
@@ -90,15 +91,51 @@ public class SalesService {
             Drug drug = drugsToUpdate.get(i);
             SaleItemRequest itemRequest = request.getItems().get(i);
             drug.setStockQuantity(drug.getStockQuantity() - itemRequest.getQuantity());
-            drugRepository.save(drug);
+            saveDrug(drug);
         }
 
         sale.setItems(saleItems);
         sale.setTotalPrice(totalPrice);
-        return salesRepository.save(sale);
+        return saveSale(sale);
     }
 
     public ArrayList<Sale> findAllSales() {
-        return salesRepository.findAll();
+        try {
+            return salesRepository.findAll();
+        } catch (RuntimeException exception) {
+            throw new DatabaseException("Could not read the sales.");
+        }
+    }
+
+    private User findUserById(String id) {
+        try {
+            return userRepository.findById(id);
+        } catch (RuntimeException exception) {
+            throw new DatabaseException("Could not read the user account.");
+        }
+    }
+
+    private Drug findDrugById(String id) {
+        try {
+            return drugRepository.findById(id);
+        } catch (RuntimeException exception) {
+            throw new DatabaseException("Could not read the medicine.");
+        }
+    }
+
+    private void saveDrug(Drug drug) {
+        try {
+            drugRepository.save(drug);
+        } catch (RuntimeException exception) {
+            throw new DatabaseException("Could not update the medicine stock.");
+        }
+    }
+
+    private Sale saveSale(Sale sale) {
+        try {
+            return salesRepository.save(sale);
+        } catch (RuntimeException exception) {
+            throw new DatabaseException("Could not save the sale.");
+        }
     }
 }
