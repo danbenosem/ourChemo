@@ -1,8 +1,14 @@
 package ng.ourChemo.data.repositories;
 
 import ng.ourChemo.data.models.User;
-import org.springframework.data.mongodb.repository.MongoRepository;
 
-public interface UserRepository extends MongoRepository<User, String> {
+public interface UserRepository {
+
+    User save(User user);
+
+    long count();
+
+    User findById(String id);
+
     User findByUsername(String username);
 }

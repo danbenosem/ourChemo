@@ -8,20 +8,20 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
+import java.util.ArrayList;
 
 @RestController
 @RequestMapping("/api/drugs")
 public class DrugController {
 
-    private final DrugService drugService;
+    private DrugService drugService;
 
     public DrugController(DrugService drugService) {
         this.drugService = drugService;
     }
 
     @GetMapping
-    public List<Drug> findDrugs(@RequestParam(required = false) String search) {
+    public ArrayList<Drug> findDrugs(@RequestParam(required = false) String search) {
         return drugService.findDrugs(search);
     }
 

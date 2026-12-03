@@ -15,7 +15,7 @@ import java.util.ArrayList;
 @RequestMapping("/api/sales")
 public class SalesController {
 
-    private final SalesService salesService;
+    private SalesService salesService;
 
     public SalesController(SalesService salesService) {
         this.salesService = salesService;

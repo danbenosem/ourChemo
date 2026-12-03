@@ -1,10 +1,16 @@
 package ng.ourChemo.data.repositories;
 
 import ng.ourChemo.data.models.Drug;
-import org.springframework.data.mongodb.repository.MongoRepository;
 
-import java.util.List;
+import java.util.ArrayList;
 
-public interface DrugRepository extends MongoRepository<Drug, String> {
-    List<Drug> findByBrandContainingIgnoreCaseOrNameContainingIgnoreCase(String brand, String name);
+public interface DrugRepository {
+
+    Drug save(Drug drug);
+
+    long count();
+
+    Drug findById(String id);
+
+    ArrayList<Drug> findAll();
 }

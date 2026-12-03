@@ -5,26 +5,42 @@ import ng.ourChemo.data.repositories.DrugRepository;
 import ng.ourChemo.exception.MedicineNotFoundException;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import java.util.ArrayList;
+import java.util.Locale;
 
 @Service
 public class DrugService {
 
-    private final DrugRepository drugRepository;
+    private DrugRepository drugRepository;
 
     public DrugService(DrugRepository drugRepository) {
         this.drugRepository = drugRepository;
     }
 
-    public List<Drug> findDrugs(String search) {
+    public ArrayList<Drug> findDrugs(String search) {
         if (search == null || search.trim().isEmpty()) {
             return drugRepository.findAll();
         }
-        return drugRepository.findByBrandContainingIgnoreCaseOrNameContainingIgnoreCase(search, search);
+
+        ArrayList<Drug> allDrugs = drugRepository.findAll();
+        ArrayList<Drug> matchingDrugs = new ArrayList<Drug>();
+        String searchText = search.toLowerCase(Locale.ROOT);
+
+        for (int i = 0; i < allDrugs.size(); i++) {
+            Drug drug = allDrugs.get(i);
+            String brand = drug.getBrand().toLowerCase(Locale.ROOT);
+            String name = drug.getName().toLowerCase(Locale.ROOT);
+
+            if (brand.contains(searchText) || name.contains(searchText)) {
+                matchingDrugs.add(drug);
+            }
+        }
+
+        return matchingDrugs;
     }
 
     public Drug findById(String id) {
-        Drug drug = drugRepository.findById(id).orElse(null);
+        Drug drug = drugRepository.findById(id);
         if (drug == null) {
             throw new MedicineNotFoundException("Medicine was not found.");
         }

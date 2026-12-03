@@ -2,6 +2,7 @@ package ng.ourChemo.services;
 
 import ng.ourChemo.data.models.Drug;
 import ng.ourChemo.data.models.Sale;
+import ng.ourChemo.data.models.SaleItem;
 import ng.ourChemo.data.models.User;
 import ng.ourChemo.data.repositories.DispensedDrugsRepository;
 import ng.ourChemo.data.repositories.DrugRepository;
@@ -11,35 +12,28 @@ import ng.ourChemo.dto.SaleItemRequest;
 import ng.ourChemo.exception.InsufficientStockException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 
 import java.util.ArrayList;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 public class SalesServiceTest {
 
-    private DrugRepository drugRepository;
-    private UserRepository userRepository;
-    private DispensedDrugsRepository salesRepository;
+    private InMemoryDrugRepository drugRepository;
+    private InMemoryUserRepository userRepository;
+    private InMemoryDispensedDrugsRepository salesRepository;
     private SalesService salesService;
     private Drug drug;
     private User user;
 
     @BeforeEach
     public void setUp() {
-        drugRepository = mock(DrugRepository.class);
-        userRepository = mock(UserRepository.class);
-        salesRepository = mock(DispensedDrugsRepository.class);
+        drugRepository = new InMemoryDrugRepository();
+        userRepository = new InMemoryUserRepository();
+        salesRepository = new InMemoryDispensedDrugsRepository();
         salesService = new SalesService(drugRepository, userRepository, salesRepository);
 
         drug = new Drug();
@@ -48,38 +42,31 @@ public class SalesServiceTest {
         drug.setBrand("Emzor Paracetamol");
         drug.setPrice(500);
         drug.setStockQuantity(10);
+        drugRepository.save(drug);
 
         user = new User();
         user.setId("user-1");
         user.setUsername("staff");
+        userRepository.save(user);
     }
 
     @Test
     public void testThatSaleRecordsTotalAndReducesStock() {
-        when(userRepository.findById("user-1")).thenReturn(Optional.of(user));
-        when(drugRepository.findById("drug-1")).thenReturn(Optional.of(drug));
-        CreateSaleRequest request = createRequest(3);
-        salesService.createSale(request);
+        salesService.createSale(createRequest(3));
 
-        ArgumentCaptor<Sale> saleCaptor = ArgumentCaptor.forClass(Sale.class);
-        verify(salesRepository).save(saleCaptor.capture());
-        Sale sale = saleCaptor.getValue();
+        Sale sale = salesRepository.findAll().get(0);
+        SaleItem item = sale.getItems().get(0);
 
         assertEquals(1500, sale.getTotalPrice());
         assertEquals(1, sale.getItems().size());
-        assertEquals(500, sale.getItems().get(0).getSellingPrice());
-        assertEquals(1500, sale.getItems().get(0).getLineTotal());
-        assertEquals(7, drug.getStockQuantity());
+        assertEquals(500, item.getSellingPrice());
+        assertEquals(1500, item.getLineTotal());
+        assertEquals(7, drugRepository.findById("drug-1").getStockQuantity());
         assertNotNull(sale.getDateTime());
-        verify(drugRepository).save(drug);
-        verify(salesRepository).save(sale);
     }
 
     @Test
     public void testThatInsufficientStockDoesNotUpdateStockOrSaveSale() {
-        when(userRepository.findById("user-1")).thenReturn(Optional.of(user));
-        when(drugRepository.findById("drug-1")).thenReturn(Optional.of(drug));
-
         try {
             salesService.createSale(createRequest(11));
             fail("Expected an insufficient stock exception.");
@@ -88,22 +75,18 @@ public class SalesServiceTest {
             assertTrue(exception.getMessage().contains("Requested: 11"));
         }
 
-        assertEquals(10, drug.getStockQuantity());
-        verify(drugRepository, never()).save(drug);
-        verify(salesRepository, never()).save(any(Sale.class));
+        assertEquals(10, drugRepository.findById("drug-1").getStockQuantity());
+        assertEquals(0, salesRepository.findAll().size());
     }
 
     @Test
     public void testThatSaleKeepsThePriceUsedAtTheTimeOfSale() {
-        when(userRepository.findById("user-1")).thenReturn(Optional.of(user));
-        when(drugRepository.findById("drug-1")).thenReturn(Optional.of(drug));
         salesService.createSale(createRequest(2));
         drug.setPrice(700);
 
-        ArgumentCaptor<Sale> saleCaptor = ArgumentCaptor.forClass(Sale.class);
-        verify(salesRepository).save(saleCaptor.capture());
-        assertEquals(500, saleCaptor.getValue().getItems().get(0).getSellingPrice());
-        assertEquals(1000, saleCaptor.getValue().getTotalPrice());
+        Sale sale = salesRepository.findAll().get(0);
+        assertEquals(500, sale.getItems().get(0).getSellingPrice());
+        assertEquals(1000, sale.getTotalPrice());
     }
 
     private CreateSaleRequest createRequest(int quantity) {
@@ -118,5 +101,96 @@ public class SalesServiceTest {
         request.setUserId("user-1");
         request.setItems(items);
         return request;
+    }
+}
+
+class InMemoryDrugRepository implements DrugRepository {
+
+    private ArrayList<Drug> drugs = new ArrayList<Drug>();
+
+    @Override
+    public Drug save(Drug drug) {
+        for (int i = 0; i < drugs.size(); i++) {
+            if (drugs.get(i).getId().equals(drug.getId())) {
+                drugs.set(i, drug);
+                return drug;
+            }
+        }
+
+        drugs.add(drug);
+        return drug;
+    }
+
+    @Override
+    public long count() {
+        return drugs.size();
+    }
+
+    @Override
+    public Drug findById(String id) {
+        for (int i = 0; i < drugs.size(); i++) {
+            if (drugs.get(i).getId().equals(id)) {
+                return drugs.get(i);
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public ArrayList<Drug> findAll() {
+        return new ArrayList<Drug>(drugs);
+    }
+}
+
+class InMemoryUserRepository implements UserRepository {
+
+    private ArrayList<User> users = new ArrayList<User>();
+
+    @Override
+    public User save(User user) {
+        users.add(user);
+        return user;
+    }
+
+    @Override
+    public long count() {
+        return users.size();
+    }
+
+    @Override
+    public User findById(String id) {
+        for (int i = 0; i < users.size(); i++) {
+            if (users.get(i).getId().equals(id)) {
+                return users.get(i);
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public User findByUsername(String username) {
+        for (int i = 0; i < users.size(); i++) {
+            if (users.get(i).getUsername().equals(username)) {
+                return users.get(i);
+            }
+        }
+        return null;
+    }
+}
+
+class InMemoryDispensedDrugsRepository implements DispensedDrugsRepository {
+
+    private ArrayList<Sale> sales = new ArrayList<Sale>();
+
+    @Override
+    public Sale save(Sale sale) {
+        sale.setId("sale-" + (sales.size() + 1));
+        sales.add(sale);
+        return sale;
+    }
+
+    @Override
+    public ArrayList<Sale> findAll() {
+        return new ArrayList<Sale>(sales);
     }
 }

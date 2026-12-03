@@ -21,9 +21,9 @@ import java.util.ArrayList;
 @Service
 public class SalesService {
 
-    private final DrugRepository drugRepository;
-    private final UserRepository userRepository;
-    private final DispensedDrugsRepository salesRepository;
+    private DrugRepository drugRepository;
+    private UserRepository userRepository;
+    private DispensedDrugsRepository salesRepository;
 
     public SalesService(DrugRepository drugRepository, UserRepository userRepository,
                         DispensedDrugsRepository salesRepository) {
@@ -37,7 +37,7 @@ public class SalesService {
             throw new ValidationException("A user and at least one medicine are required.");
         }
 
-        User user = userRepository.findById(request.getUserId()).orElse(null);
+        User user = userRepository.findById(request.getUserId());
         if (user == null) {
             throw new AuthenticationException("The user who processed the sale was not found.");
         }
@@ -64,7 +64,7 @@ public class SalesService {
                 }
             }
 
-            Drug drug = drugRepository.findById(itemRequest.getDrugId()).orElse(null);
+            Drug drug = drugRepository.findById(itemRequest.getDrugId());
             if (drug == null) {
                 throw new MedicineNotFoundException("Medicine was not found: " + itemRequest.getDrugId());
             }
@@ -99,6 +99,6 @@ public class SalesService {
     }
 
     public ArrayList<Sale> findAllSales() {
-        return new ArrayList<Sale>(salesRepository.findAll());
+        return salesRepository.findAll();
     }
 }

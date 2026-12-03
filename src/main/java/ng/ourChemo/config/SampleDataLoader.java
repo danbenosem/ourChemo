@@ -13,9 +13,9 @@ import java.time.LocalDate;
 @Component
 public class SampleDataLoader implements CommandLineRunner {
 
-    private final DrugRepository drugRepository;
-    private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
+    private DrugRepository drugRepository;
+    private UserRepository userRepository;
+    private PasswordEncoder passwordEncoder;
 
     public SampleDataLoader(DrugRepository drugRepository, UserRepository userRepository,
                             PasswordEncoder passwordEncoder) {
