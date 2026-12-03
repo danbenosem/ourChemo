@@ -1,0 +1,11 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: ourchemo-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - ourchemo-mongodb-data:/data/db
+
+volumes:
+  ourchemo-mongodb-data:
