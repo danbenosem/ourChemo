@@ -5,7 +5,6 @@ import ng.ourchemo.data.models.User;
 import ng.ourchemo.data.repositories.DrugRepository;
 import ng.ourchemo.data.repositories.UserRepository;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -15,13 +14,10 @@ public class SampleDataLoader implements CommandLineRunner {
 
     private DrugRepository drugRepository;
     private UserRepository userRepository;
-    private PasswordEncoder passwordEncoder;
 
-    public SampleDataLoader(DrugRepository drugRepository, UserRepository userRepository,
-                            PasswordEncoder passwordEncoder) {
+    public SampleDataLoader(DrugRepository drugRepository, UserRepository userRepository) {
         this.drugRepository = drugRepository;
         this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -37,13 +33,13 @@ public class SampleDataLoader implements CommandLineRunner {
 
         User firstUser = new User();
         firstUser.setUsername("staff");
-        firstUser.setPassword(passwordEncoder.encode("staff123"));
+        firstUser.setPassword("staff123");
         firstUser.setFullName("Pharmacy Staff");
         userRepository.save(firstUser);
 
         User secondUser = new User();
         secondUser.setUsername("manager");
-        secondUser.setPassword(passwordEncoder.encode("manager123"));
+        secondUser.setPassword("manager123");
         secondUser.setFullName("Pharmacy Manager");
         userRepository.save(secondUser);
     }

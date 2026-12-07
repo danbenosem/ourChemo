@@ -10,7 +10,7 @@ public class AuthServiceTest {
 
     @Test
     public void testThatLoginNeedsAUser() {
-        AuthService authService = new AuthService(null, null);
+        AuthService authService = new AuthService(null);
 
         try {
             authService.login(null);

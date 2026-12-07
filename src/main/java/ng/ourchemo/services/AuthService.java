@@ -5,18 +5,15 @@ import ng.ourchemo.data.repositories.UserRepository;
 import ng.ourchemo.dto.LoginResponse;
 import ng.ourchemo.exception.AuthenticationException;
 import ng.ourchemo.exception.DatabaseException;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
 public class AuthService {
 
     private UserRepository userRepository;
-    private PasswordEncoder passwordEncoder;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public AuthService(UserRepository userRepository) {
         this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
     }
 
     public LoginResponse login(User request) {
@@ -31,7 +28,7 @@ public class AuthService {
             throw new DatabaseException("Could not read the user account.");
         }
 
-        if (user == null || !passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+        if (user == null || !request.getPassword().equals(user.getPassword())) {
             throw new AuthenticationException("Invalid username or password.");
         }
 
