@@ -8,7 +8,7 @@ public interface UserRepository {
 
     long count();
 
-    User findById(String id);
+    User findUserById(String id);
 
-    User findByUsername(String username);
+    User findUserByEmail(String email);
 }

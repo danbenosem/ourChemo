@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class SalesService {
@@ -100,7 +101,14 @@ public class SalesService {
 
     public ArrayList<Sale> findAllSales() {
         try {
-            return salesRepository.findAll();
+            List<Sale> savedSales = salesRepository.findAll();
+            ArrayList<Sale> sales = new ArrayList<Sale>();
+
+            for (int i = 0; i < savedSales.size(); i++) {
+                sales.add(savedSales.get(i));
+            }
+
+            return sales;
         } catch (RuntimeException exception) {
             throw new DatabaseException("Could not read the sales.");
         }
@@ -108,7 +116,7 @@ public class SalesService {
 
     private User findUserById(String id) {
         try {
-            return userRepository.findById(id);
+            return userRepository.findUserById(id);
         } catch (RuntimeException exception) {
             throw new DatabaseException("Could not read the user account.");
         }
@@ -116,7 +124,7 @@ public class SalesService {
 
     private Drug findDrugById(String id) {
         try {
-            return drugRepository.findById(id);
+            return drugRepository.findDrugById(id);
         } catch (RuntimeException exception) {
             throw new DatabaseException("Could not read the medicine.");
         }

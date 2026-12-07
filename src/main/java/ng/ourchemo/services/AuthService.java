@@ -17,19 +17,19 @@ public class AuthService {
     }
 
     public LoginResponse login(User request) {
-        if (request == null || request.getUsername() == null || request.getPassword() == null) {
-            throw new AuthenticationException("Invalid username or password.");
+        if (request == null || request.getEmail() == null || request.getPassword() == null) {
+            throw new AuthenticationException("Invalid email or password.");
         }
 
         User user;
         try {
-            user = userRepository.findByUsername(request.getUsername());
+            user = userRepository.findUserByEmail(request.getEmail());
         } catch (RuntimeException exception) {
             throw new DatabaseException("Could not read the user account.");
         }
 
         if (user == null || !request.getPassword().equals(user.getPassword())) {
-            throw new AuthenticationException("Invalid username or password.");
+            throw new AuthenticationException("Invalid email or password.");
         }
 
         LoginResponse response = new LoginResponse();

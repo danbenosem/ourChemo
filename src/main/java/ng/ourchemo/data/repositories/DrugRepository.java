@@ -1,8 +1,7 @@
 package ng.ourchemo.data.repositories;
 
 import ng.ourchemo.data.models.Drug;
-
-import java.util.ArrayList;
+import java.util.List;
 
 public interface DrugRepository {
 
@@ -10,7 +9,7 @@ public interface DrugRepository {
 
     long count();
 
-    Drug findById(String id);
+    Drug findDrugById(String id);
 
-    ArrayList<Drug> findAll();
+    List<Drug> findAll();
 }

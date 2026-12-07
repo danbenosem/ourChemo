@@ -2,11 +2,11 @@ package ng.ourchemo.data.repositories;
 
 import ng.ourchemo.data.models.Sale;
 
-import java.util.ArrayList;
+import java.util.List;
 
 public interface DispensedDrugsRepository {
 
     Sale save(Sale sale);
 
-    ArrayList<Sale> findAll();
+    List<Sale> findAll();
 }

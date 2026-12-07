@@ -7,6 +7,7 @@ import ng.ourchemo.exception.ValidationException;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 @Service
@@ -47,7 +48,7 @@ public class DrugService {
 
         Drug drug;
         try {
-            drug = drugRepository.findById(id);
+            drug = drugRepository.findDrugById(id);
         } catch (RuntimeException exception) {
             throw new DatabaseException("Could not read the medicine.");
         }
@@ -60,7 +61,14 @@ public class DrugService {
 
     private ArrayList<Drug> findAllDrugs() {
         try {
-            return drugRepository.findAll();
+            List<Drug> savedDrugs = drugRepository.findAll();
+            ArrayList<Drug> drugs = new ArrayList<Drug>();
+
+            for (int i = 0; i < savedDrugs.size(); i++) {
+                drugs.add(savedDrugs.get(i));
+            }
+
+            return drugs;
         } catch (RuntimeException exception) {
             throw new DatabaseException("Could not read the medicines.");
         }
