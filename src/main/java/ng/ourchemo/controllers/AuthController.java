@@ -1,6 +1,6 @@
 package ng.ourchemo.controllers;
 
-import ng.ourchemo.dto.LoginRequest;
+import ng.ourchemo.data.models.User;
 import ng.ourchemo.dto.LoginResponse;
 import ng.ourchemo.services.AuthService;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,7 +19,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public LoginResponse login(@RequestBody LoginRequest request) {
-        return authService.login(request);
+    public LoginResponse login(@RequestBody User user) {
+        return authService.login(user);
     }
 }

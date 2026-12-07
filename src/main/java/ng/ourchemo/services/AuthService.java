@@ -2,7 +2,6 @@ package ng.ourchemo.services;
 
 import ng.ourchemo.data.models.User;
 import ng.ourchemo.data.repositories.UserRepository;
-import ng.ourchemo.dto.LoginRequest;
 import ng.ourchemo.dto.LoginResponse;
 import ng.ourchemo.exception.AuthenticationException;
 import ng.ourchemo.exception.DatabaseException;
@@ -20,7 +19,7 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    public LoginResponse login(LoginRequest request) {
+    public LoginResponse login(User request) {
         if (request == null || request.getUsername() == null || request.getPassword() == null) {
             throw new AuthenticationException("Invalid username or password.");
         }

@@ -12,7 +12,6 @@ import ng.ourchemo.dto.SaleItemRequest;
 import ng.ourchemo.exception.AuthenticationException;
 import ng.ourchemo.exception.DatabaseException;
 import ng.ourchemo.exception.InsufficientStockException;
-import ng.ourchemo.exception.MedicineNotFoundException;
 import ng.ourchemo.exception.ValidationException;
 import org.springframework.stereotype.Service;
 
@@ -67,7 +66,7 @@ public class SalesService {
 
             Drug drug = findDrugById(itemRequest.getDrugId());
             if (drug == null) {
-                throw new MedicineNotFoundException("Medicine was not found: " + itemRequest.getDrugId());
+                throw new ValidationException("Medicine was not found: " + itemRequest.getDrugId());
             }
             if (drug.getStockQuantity() < itemRequest.getQuantity()) {
                 throw new InsufficientStockException("Insufficient stock. Available: " + drug.getStockQuantity()

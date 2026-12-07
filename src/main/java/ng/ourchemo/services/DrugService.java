@@ -3,7 +3,7 @@ package ng.ourchemo.services;
 import ng.ourchemo.data.models.Drug;
 import ng.ourchemo.data.repositories.DrugRepository;
 import ng.ourchemo.exception.DatabaseException;
-import ng.ourchemo.exception.MedicineNotFoundException;
+import ng.ourchemo.exception.ValidationException;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -49,7 +49,7 @@ public class DrugService {
         }
 
         if (drug == null) {
-            throw new MedicineNotFoundException("Medicine was not found.");
+            throw new ValidationException("Medicine was not found.");
         }
         return drug;
     }
