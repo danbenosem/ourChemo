@@ -6,9 +6,9 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class UserRepositoryImpl implements UserRepository {
 
-    private MongoUserRepository mongoUserRepository;
+    private UserDataRepository mongoUserRepository;
 
-    public UserRepositoryImpl(MongoUserRepository mongoUserRepository) {
+    public UserRepositoryImpl(UserDataRepository mongoUserRepository) {
         this.mongoUserRepository = mongoUserRepository;
     }
 

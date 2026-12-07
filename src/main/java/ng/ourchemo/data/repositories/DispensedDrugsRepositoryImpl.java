@@ -8,9 +8,9 @@ import java.util.List;
 @Repository
 public class DispensedDrugsRepositoryImpl implements DispensedDrugsRepository {
 
-    private MongoDispensedDrugsRepository mongoDispensedDrugsRepository;
+    private SaleDataRepository mongoDispensedDrugsRepository;
 
-    public DispensedDrugsRepositoryImpl(MongoDispensedDrugsRepository mongoDispensedDrugsRepository) {
+    public DispensedDrugsRepositoryImpl(SaleDataRepository mongoDispensedDrugsRepository) {
         this.mongoDispensedDrugsRepository = mongoDispensedDrugsRepository;
     }
 
