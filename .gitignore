@@ -31,3 +31,7 @@ bin/
 
 target/
 .env
+
+# IDE project files are generated from pom.xml on each computer
+.idea/
+*.iml
