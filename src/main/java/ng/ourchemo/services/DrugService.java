@@ -41,6 +41,10 @@ public class DrugService {
     }
 
     public Drug findById(String id) {
+        if (id == null || id.trim().isEmpty()) {
+            throw new ValidationException("Medicine ID is required.");
+        }
+
         Drug drug;
         try {
             drug = drugRepository.findById(id);
